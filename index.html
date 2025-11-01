@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نتيجة الطلاب</title>
+  <style>
+    body {
+      font-family: "Cairo", sans-serif;
+      text-align: center;
+      background: #f5f6fa;
+      padding: 30px;
+      direction: rtl;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #2ecc71;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background: #27ae60;
+    }
+    #result {
+      margin-top: 20px;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ddd;
+      display: inline-block;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🔍 ابحث عن نتيجتك</h2>
+
+  <input type="text" id="studentName" placeholder="اكتب اسم الطالب">
+  <input type="text" id="studentClass" placeholder="اكتب الفصل (مثلاً: الفصل الأول)">
+  <button id="searchButton">بحث</button>
+
+  <div id="result"></div>
+
+  <script>
+    // رابط الشيت بصيغة JSON
+    const sheetURL = "https://opensheet.elk.sh/11uCPjN5XUmLGXypBJezC59hYopElZBZaWUYJ9K8vdrI/الورقة1";
+
+    fetch(sheetURL)
+      .then(response => response.json())
+      .then(data => {
+        const searchButton = document.getElementById("searchButton");
+        const resultDiv = document.getElementById("result");
+
+        searchButton.addEventListener("click", () => {
+          const nameInput = document.getElementById("studentName").value.trim();
+          const classInput = document.getElementById("studentClass").value.trim();
+
+          const result = data.find(row =>
+            row["الاسم"] === nameInput && row["الفصل"] === classInput
+          );
+
+          if (result) {
+            resultDiv.innerHTML = `
+              <p>📛 الاسم: ${result["الاسم"]}</p>
+              <p>🏫 الفصل: ${result["الفصل"]}</p>
+              <p>📊 الدرجة: ${result["الدرجة"]}</p>
+            `;
+          } else {
+            resultDiv.innerHTML = "❌ لم يتم العثور على بيانات لهذا الاسم والفصل";
+          }
+        });
+      })
+      .catch(error => {
+        console.error("خطأ في تحميل البيانات:", error);
+      });
+  </script>
+</body>
+</html>
